@@ -255,7 +255,7 @@ The theme follows your device's light/dark setting.
   - *Category* and *Tag*: pick one, or "uncategorized".
   - *Sort by*: date added, name, progress, download speed, upload speed, size, ratio, ETA. The
     **Descending / Ascending** button below flips the direction.
-  - **Manage categories & tags…** at the bottom of the sheet creates, renames (edits) and deletes them.
+  - **Manage categories & tags…** at the bottom of the sheet creates, edits and deletes them. (A category's name can't be changed, only its save path.)
 - The count in the search placeholder is the total number of torrents on the server.
 
 ### Status bar
@@ -305,8 +305,15 @@ The detail link is a normal URL (`#/torrent/<hash>/<tab>`), so you can bookmark 
 ### Categories and tags
 
 Reachable from *Filter & sort → Manage categories & tags…*. Create, edit and delete. Categories can have a
-save path. Assign them to torrents from the detail's General tab, from *More → Category &
-tags…* or with the `t` key. Changes show a confirmation message and the sheet stays open so you can make
+save path: tap **Edit** on a category, change the path and **Save category**. qBittorrent doesn't allow renaming
+a category, so to rename one, create the new one, move the torrents over and delete the old one.
+
+Changing a save path only affects torrents added afterwards. Existing torrents move only if they have
+*Automatic Torrent Management* turned on in qBittorrent's own UI; MobileQBT can't move torrents or switch
+that on yet.
+
+Assign categories to torrents from the detail's General tab, from *More → Category & tags…* or with the `t`
+key. Changes show a confirmation message and the sheet stays open so you can make
 several edits.
 
 ### RSS
