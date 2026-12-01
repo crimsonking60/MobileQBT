@@ -40,6 +40,7 @@
 
     <h3 class={h}>Torrent</h3>
     <Kv label="Save path" value={p?.save_path ?? t.save_path} mono />
+    <Kv label="Automatic management" value={t.auto_tmm ? 'On' : 'Off'} />
     <Kv label="Size" value={formatBytes(t.size)} />
     <Kv label="Category" value={t.category || 'None'} edit onclick={onedittags} />
     <Kv label="Tags" value={t.tags || 'None'} edit onclick={onedittags} />

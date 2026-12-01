@@ -73,6 +73,10 @@ export const api = {
     request('torrents/addTags', form({ hashes: hashes(h), tags: tags.join(',') })),
   removeTags: (h: string[], tags: string[]) =>
     request('torrents/removeTags', form({ hashes: hashes(h), tags: tags.join(',') })),
+  setAutoManagement: (h: string[], enable: boolean) =>
+    request('torrents/setAutoManagement', form({ hashes: hashes(h), enable })),
+  setLocation: (h: string[], location: string) =>
+    request('torrents/setLocation', form({ hashes: hashes(h), location })),
   createCategory: (category: string, savePath = '') =>
     request('torrents/createCategory', form({ category, savePath })),
   editCategory: (category: string, savePath: string) =>

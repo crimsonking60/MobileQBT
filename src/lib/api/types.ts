@@ -30,6 +30,7 @@ export interface Torrent {
   uploaded: number;
   priority: number;
   force_start: boolean;
+  auto_tmm: boolean;
 }
 
 export interface Category { name: string; savePath: string }

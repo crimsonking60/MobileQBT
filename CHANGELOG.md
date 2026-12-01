@@ -8,6 +8,9 @@ version's section and uses them as the GitHub release notes.
 
 ## Unreleased
 
+### Added
+- Automatic management toggle and Move… (set location) in a torrent's More menu, for one torrent or a selection; the General tab shows whether automatic management is on.
+
 ## 2026.11.9 - 2026-11-16
 
 ### Added

@@ -17,6 +17,8 @@
   let deleteFiles = $state(false);
   let newTag = $state('');
   let newName = $state('');
+  let moving = $state(false);
+  let newPath = $state('');
 
   const n = $derived(hashes.length);
   const single = $derived(n === 1 ? sync.data.torrents[hashes[0]] : undefined);
@@ -25,6 +27,10 @@
   /** the category shared by every selected torrent, or null when they differ */
   const currentCategory = $derived(
     selected.length && selected.every((t) => t.category === selected[0].category) ? selected[0].category : null,
+  );
+  /** automatic torrent management on for every selected torrent (null when mixed) */
+  const autoOn = $derived(
+    selected.length && selected.every((t) => t.auto_tmm === selected[0].auto_tmm) ? selected[0].auto_tmm : null,
   );
   const hasTag = (tag: string) =>
     selected.length > 0 && selected.every((t) => t.tags.split(',').map((x) => x.trim()).includes(tag));
@@ -54,6 +60,19 @@
     } finally { busy = false; }
   }
 
+  function startMove() {
+    newPath = single?.save_path ?? '';
+    more = false;
+    moving = true;
+  }
+
+  async function move() {
+    const path = newPath.trim();
+    if (!path) return;
+    await edit((h) => api.setLocation(h, path), `Moving to ${path}`);
+    moving = false;
+  }
+
   const chip = (on: boolean) =>
     `rounded-full border px-3 py-1.5 text-sm ${on ? 'border-sky-500 bg-sky-500 text-white' : 'border-slate-300 dark:border-slate-700'}`;
 
@@ -78,6 +97,27 @@
   {/if}
 
   <button class={row} onclick={() => { more = false; tagging = true; }}>Category &amp; tags…</button>
+  <button class={row} onclick={startMove}>Move…</button>
+  <label class="{row} flex items-center justify-between gap-3">
+    <span>Automatic management<span class="block text-xs text-slate-500">Follow the category's save path</span></span>
+    <input type="checkbox" class="size-5 shrink-0" checked={autoOn === true} indeterminate={autoOn === null}
+      onchange={(e) => { const on = e.currentTarget.checked; run((h) => api.setAutoManagement(h, on)); }} />
+  </label>
+</Sheet>
+
+<Sheet open={moving} title="Move {n} torrent{n === 1 ? '' : 's'}" onclose={() => (moving = false)}>
+  <form class="space-y-3 px-4 pb-4" onsubmit={(e) => { e.preventDefault(); move(); }}>
+    <input bind:value={newPath} placeholder="New save path" aria-label="New save path" class="{input} w-full" />
+    <p class="text-xs text-slate-500">
+      The path is on the qBittorrent host. Moving turns automatic management off for these torrents.
+    </p>
+    <div class="flex gap-2">
+      <button type="button" class="flex-1 rounded-lg border border-slate-300 py-2.5 dark:border-slate-700"
+        onclick={() => (moving = false)}>Cancel</button>
+      <button class="flex-1 rounded-lg bg-sky-600 py-2.5 font-medium text-white disabled:opacity-50"
+        disabled={busy || !newPath.trim()}>Move</button>
+    </div>
+  </form>
 </Sheet>
 
 <Sheet open={tagging} title="Category & tags" onclose={() => (tagging = false)}>

@@ -273,8 +273,8 @@ Menu (⋮) sheet.
   **Select all** to take everything currently shown, ✕ to cancel.
 - The action bar then offers **Start**, **Stop**, **Delete** and **More**.
 - **Delete** asks for confirmation and has an *Also delete downloaded files* checkbox.
-- **More** has Force start, Recheck, Reannounce, Move to top/bottom of queue, Category & tags, and
-  Rename (when exactly one torrent is selected).
+- **More** has Force start, Recheck, Reannounce, Move to top/bottom of queue, Category & tags, Move…,
+  Automatic management, and Rename (when exactly one torrent is selected).
 - The same actions are in the detail header (start/stop, delete, more) for the open torrent.
 
 ### Adding torrents
@@ -308,9 +308,13 @@ Reachable from *Filter & sort → Manage categories & tags…*. Create, edit and
 save path: tap **Edit** on a category, change the path and **Save category**. qBittorrent doesn't allow renaming
 a category, so to rename one, create the new one, move the torrents over and delete the old one.
 
-Changing a save path only affects torrents added afterwards. Existing torrents move only if they have
-*Automatic Torrent Management* turned on in qBittorrent's own UI; MobileQBT can't move torrents or switch
-that on yet.
+Changing a save path only affects torrents added afterwards. Existing torrents follow a category's path only
+while they have **Automatic management** on. Turn it on from *More → Automatic management* (works on a whole
+selection; the checkbox is dashed when the selection is mixed). qBittorrent then moves the torrent into the
+category's folder straight away, so check the path first.
+
+To put torrents somewhere specific, use *More → Move…* and type a path on the qBittorrent host. Moving turns
+Automatic management off for those torrents. The General tab shows the current state.
 
 Assign categories to torrents from the detail's General tab, from *More → Category & tags…* or with the `t`
 key. Changes show a confirmation message and the sheet stays open so you can make
