@@ -160,13 +160,37 @@ its sign-in page are sent through the proxy to qBittorrent's `auth/login`, and q
   and sends it with every request.
 - Sessions expire after qBittorrent's **session timeout** (*Options → WebUI → Web UI session timeout*,
   default 3600 s). The timer is refreshed by activity, and the app polls every few seconds while open, so
-  an open app stays signed in.
+  an open app stays signed in. qBittorrent also renews the cookie's expiry as you use it.
 - If the session is lost (timeout, qBittorrent restart, you signed out in another tab), the app notices on
   its next poll and shows the sign-in page again.
 - The cookie is kept per origin. Signing in to `http://host:8081` and `https://qbt.example.com` are
   separate sessions.
 - There is currently **no "Sign out" button** in the app. To end a session, clear the site's cookies in
   the browser, or wait for the timeout.
+
+### Staying signed in
+
+To be asked for the password less often, raise the **session timeout** in qBittorrent. With 2592000 seconds
+you stay signed in until you've been away for about a month. The setting is global: it applies to the
+built-in WebUI too, and a lost device stays signed in just as long.
+
+### Skipping sign-in on trusted networks
+
+qBittorrent's **Bypass authentication for clients in whitelisted IP subnets** works through MobileQBT, and
+the app then opens straight on the torrent list. qBittorrent has to be told to trust the proxy, otherwise
+it only sees MobileQBT's address. In *Options → WebUI*:
+
+1. Enable the subnet whitelist and add your trusted network, for example `192.168.1.0/24`.
+2. Enable **reverse proxy support**.
+3. Add the address qBittorrent sees MobileQBT connecting from to the **trusted proxies list**: the
+   container's IP if both are on one Docker network, otherwise usually the Docker host's IP.
+
+> **Never whitelist the proxy's own address** (or a subnet containing it) without steps 2 and 3. Anyone who
+> can reach MobileQBT would get in without a password.
+
+Check what MobileQBT sees with `docker logs <container>`: each line starts with the client's address. If
+your devices all show up as a Docker gateway (possible with Docker Desktop, rootless Docker or IPv6) or as
+another reverse proxy in front, qBittorrent can't tell clients apart, so don't whitelist that address.
 
 ### What qBittorrent settings matter
 
@@ -176,7 +200,7 @@ You don't need to change any, but these interact with MobileQBT:
 |---|---|
 | **Ban client after consecutive failures** (default 5 attempts, 1 hour) | Failed sign-ins through MobileQBT count against the *proxy's* address unless you enable reverse-proxy support (below). Five typos can lock out every MobileQBT user for the ban period. |
 | **Enable reverse proxy support** + trusted proxies | MobileQBT sends `X-Forwarded-For` with the real client address. Enable this and list the MobileQBT container's address as a trusted proxy, and bans apply per client instead of to everyone. |
-| **Bypass authentication for clients on localhost / in whitelisted subnets** | Requests from MobileQBT come from the container's address, not the browser's. Whitelisting that address would let **anyone who can reach MobileQBT** skip sign-in. Leave this off for the proxy. |
+| **Bypass authentication for clients on localhost / in whitelisted subnets** | Without reverse-proxy support, qBittorrent only sees MobileQBT's address, and whitelisting it lets **anyone who can reach MobileQBT** skip sign-in. See [Skipping sign-in on trusted networks](#skipping-sign-in-on-trusted-networks). |
 | **Enable cookie Secure flag** | Requires HTTPS. If you turn this on and open MobileQBT over plain HTTP, the browser will not keep the cookie and sign-in will appear to succeed and then fail immediately. Use it only when MobileQBT is served over HTTPS. |
 | **CSRF protection / host header validation** | Leave on. The proxy already presents the headers qBittorrent expects. |
 | **Use alternative WebUI** | Not needed. MobileQBT is a separate service and works with the stock UI. |
