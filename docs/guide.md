@@ -129,6 +129,11 @@ needed. Terminate HTTPS at the proxy and forward everything, including `/api/`, 
 cookies or rewrite paths. If you serve the app under a sub-path (such as `/qbt/`), you must rebuild the
 image with a matching `VITE_API_BASE`; the published image assumes the app is at the root of its origin.
 
+Behind a tunnel or outer proxy (Cloudflare Tunnel, for example), MobileQBT sees every visitor as coming from
+that proxy. Never add its address to qBittorrent's authentication bypass whitelist: that would let everyone
+who can reach the public hostname in without a password. Protect the hostname with the proxy's own access
+control (such as Cloudflare Access).
+
 ### Building from source instead
 
 ```sh
@@ -212,6 +217,7 @@ You don't need to change any, but these interact with MobileQBT:
 | *Wrong username or password* | qBittorrent rejected the credentials. |
 | *Can't reach qBittorrent* | The container can't connect to `QBT_URL`. See [Troubleshooting](#9-troubleshooting). |
 | Sign-in works, then you are sent back to sign-in | Almost always the cookie Secure flag over HTTP (above), or a clock/timeout issue. |
+| *Wrong username or password* with the right password, and qBittorrent logs *Origin header & Target origin mismatch* | An outer proxy's `X-Forwarded-Host` reached qBittorrent. Update MobileQBT; releases after 2026.12.1 remove it. |
 | Sign-in is refused for everyone | The proxy's address is banned after failed attempts. Wait out the ban or restart qBittorrent. |
 
 ### Hardening
