@@ -8,6 +8,8 @@ version's section and uses them as the GitHub release notes.
 
 ## Unreleased
 
+## 2026.12.2 - 2026-12-05
+
 ### Fixed
 - Sign-in failed with "Wrong username or password" behind an outer proxy or tunnel that sets `X-Forwarded-Host`, when qBittorrent trusted MobileQBT as a reverse proxy. The header is no longer passed on.
 
